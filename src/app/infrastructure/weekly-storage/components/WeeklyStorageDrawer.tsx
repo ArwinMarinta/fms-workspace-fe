@@ -9,6 +9,7 @@ import {
   Save,
   AlertCircle,
   Info,
+  LoaderCircle,
 } from "lucide-react";
 
 import Drawer from "@/components/ui/Drawer";
@@ -24,7 +25,7 @@ import type {
 
 import type {
   WeeklyStorage,
-} from "@/constants/storageData";
+} from "../types/weekly-storage.types";
 
 import { formatWeekDate } from "@/helpers/week";
 
@@ -34,8 +35,9 @@ interface WeeklyStorageDrawerProps {
   reports: WeeklyStorage[];
   weeks: MasterWeek[];
   storages: MasterStorage[];
+  isLoading: boolean;
   onClose: () => void;
-  onSave: (report: WeeklyStorage) => void;
+  onSave: (report: WeeklyStorage) => Promise<void>;
 }
 
 const periodKey = (year: number, week: number) =>
@@ -47,6 +49,7 @@ export default function WeeklyStorageDrawer({
   reports,
   weeks,
   storages,
+  isLoading,
   onClose,
   onSave,
 }: WeeklyStorageDrawerProps) {
@@ -196,17 +199,19 @@ export default function WeeklyStorageDrawer({
     );
   };
 
-  const handleSubmit = (
-    event: FormEvent<HTMLFormElement>
+  const handleSubmit = async (
+    event: FormEvent<HTMLFormElement>,
   ) => {
     event.preventDefault();
+
+    if (isLoading) return;
 
     setFormError("");
     setInvalidItems([]);
 
     if (!selectedPeriod) {
       setFormError(
-        "Mohon pilih Weekly Period terlebih dahulu."
+        "Mohon pilih Weekly Period terlebih dahulu.",
       );
 
       return;
@@ -214,7 +219,7 @@ export default function WeeklyStorageDrawer({
 
     if (!items.length) {
       setFormError(
-        "Tidak terdapat storage aktif untuk dimonitor."
+        "Tidak terdapat storage aktif untuk dimonitor.",
       );
 
       return;
@@ -224,12 +229,12 @@ export default function WeeklyStorageDrawer({
       (item) =>
         item.year === selectedPeriod.year &&
         item.week === selectedPeriod.week &&
-        item.id !== report?.id
+        item.id !== report?.id,
     );
 
     if (duplicate) {
       setFormError(
-        "Monitoring untuk periode tersebut sudah tersedia."
+        "Monitoring untuk periode tersebut sudah tersedia.",
       );
 
       return;
@@ -256,16 +261,17 @@ export default function WeeklyStorageDrawer({
       setInvalidItems(invalid);
 
       setFormError(
-        "Mohon lengkapi kapasitas storage dan pastikan seluruh nilai valid."
+        "Mohon lengkapi kapasitas storage dan pastikan seluruh nilai valid.",
       );
 
       return;
     }
 
     const payload: WeeklyStorage = {
-      id: report?.id || crypto.randomUUID(),
+      id: report?.id ?? "",
 
       weekId: selectedPeriod.id,
+
       year: selectedPeriod.year,
       week: selectedPeriod.week,
 
@@ -282,7 +288,15 @@ export default function WeeklyStorageDrawer({
       })),
     };
 
-    onSave(payload);
+    try {
+      await onSave(payload);
+    } catch (error) {
+      setFormError(
+        error instanceof Error
+          ? error.message
+          : "Failed to save weekly storage.",
+      );
+    }
   };
 
   return (
@@ -312,8 +326,9 @@ export default function WeeklyStorageDrawer({
           <div className="flex items-center gap-3">
             <button
               type="button"
+              disabled={isLoading}
               onClick={onClose}
-              className="rounded-lg border border-slate-200 px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50"
+              className="rounded-lg border border-slate-200 px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-50"
             >
               Cancel
             </button>
@@ -321,13 +336,23 @@ export default function WeeklyStorageDrawer({
             <button
               type="submit"
               form="weekly-storage-form"
-              className="flex items-center gap-2 rounded-lg bg-[#C7091C] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#900B12]"
+              disabled={isLoading}
+              className="flex items-center gap-2 rounded-lg bg-[#C7091C] px-5 py-2.5 text-sm font-medium text-white shadow-md transition hover:bg-[#900B12] disabled:cursor-not-allowed disabled:opacity-50"
             >
-              <Save size={17} />
+              {isLoading ? (
+                <LoaderCircle
+                  size={17}
+                  className="animate-spin"
+                />
+              ) : (
+                <Save size={17} />
+              )}
 
-              {isEdit
-                ? "Save Changes"
-                : "Save Weekly Storage"}
+              {isLoading
+                ? "Saving..."
+                : isEdit
+                  ? "Save Changes"
+                  : "Save Weekly Storage"}
             </button>
           </div>
         </div>

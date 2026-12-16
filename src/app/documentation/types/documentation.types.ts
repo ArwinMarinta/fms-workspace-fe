@@ -31,6 +31,11 @@ export interface CreateDocumentationPayload {
   is_active: boolean;
 }
 
+export interface DocumentationActionResult {
+  success: boolean;
+  message: string;
+}
+
 export type UpdateDocumentationPayload =
   CreateDocumentationPayload;
 

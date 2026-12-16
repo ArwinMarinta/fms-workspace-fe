@@ -20,7 +20,13 @@ import {
 import Drawer from "@/components/ui/Drawer";
 import StatusBadge from "@/components/ui/StatusBadge";
 
-import type { ReleaseTicket } from "@/types/release";
+import {
+  getMasterLabel,
+  splitLines,
+  isValidUrl,
+} from "../helpers/release.helpers";
+
+import type { ReleaseTicket } from "../types/release.types";
 
 interface ReleaseDetailDrawerProps {
   open: boolean;
@@ -78,7 +84,10 @@ const tabs: {
     },
   ];
 
-// Reusable Detail Field
+// ==========================================
+// DETAIL FIELD
+// ==========================================
+
 function DetailField({
   label,
   value,
@@ -96,7 +105,10 @@ function DetailField({
   );
 }
 
-// Reusable Summary Item
+// ==========================================
+// SUMMARY ITEM
+// ==========================================
+
 function SummaryItem({
   label,
   value,
@@ -121,7 +133,10 @@ function SummaryItem({
   );
 }
 
-// Reusable Description Box
+// ==========================================
+// DESCRIPTION BOX
+// ==========================================
+
 function DescriptionBox({
   label,
   value,
@@ -166,6 +181,10 @@ function renderStatus(status?: string) {
   );
 }
 
+// ==========================================
+// MAIN COMPONENT
+// ==========================================
+
 export default function ReleaseDetailDrawer({
   open,
   ticket,
@@ -175,6 +194,9 @@ export default function ReleaseDetailDrawer({
     useState<TabKey>("information");
 
   if (!open || !ticket) return null;
+
+  const reviews =
+    ticket.digitechReviews ?? [];
 
   const handleClose = () => {
     setActiveTab("information");
@@ -203,7 +225,7 @@ export default function ReleaseDetailDrawer({
   ];
 
   const activeSection = tabs.find(
-    (tab) => tab.key === activeTab
+    (tab) => tab.key === activeTab,
   );
 
   const ActiveIcon =
@@ -224,7 +246,9 @@ export default function ReleaseDetailDrawer({
             </span>
 
             {ticket.releaseStatus && (
-              <StatusBadge status={ticket.releaseStatus} />
+              <StatusBadge
+                status={ticket.releaseStatus}
+              />
             )}
           </div>
 
@@ -239,7 +263,7 @@ export default function ReleaseDetailDrawer({
       }
     >
       <div className="space-y-5">
-        {/* Ticket Header */}
+        {/* TICKET HEADER */}
         <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
           <div className="h-1 bg-gradient-to-r from-[#900B12] via-[#C7091C] to-red-500" />
 
@@ -250,11 +274,15 @@ export default function ReleaseDetailDrawer({
               </span>
 
               {ticket.releaseStatus && (
-                <StatusBadge status={ticket.releaseStatus} />
+                <StatusBadge
+                  status={ticket.releaseStatus}
+                />
               )}
 
               {ticket.priority && (
-                <StatusBadge status={ticket.priority} />
+                <StatusBadge
+                  status={ticket.priority}
+                />
               )}
             </div>
 
@@ -262,7 +290,7 @@ export default function ReleaseDetailDrawer({
               {ticket.title}
             </h2>
 
-            {/* Metadata Tags */}
+            {/* METADATA TAGS */}
             <div className="mt-4 flex flex-wrap items-center gap-2">
               {[
                 ticket.source,
@@ -276,24 +304,27 @@ export default function ReleaseDetailDrawer({
                     className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600"
                   >
                     <Tag size={12} />
+
                     {value}
                   </span>
                 ))}
             </div>
 
-            {ticket.ticketLink && (
-              <a
-                href={ticket.ticketLink}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#C7091C] hover:text-[#900B12]"
-              >
-                Open Ticket
-                <ExternalLink size={14} />
-              </a>
-            )}
+            {ticket.ticketLink &&
+              isValidUrl(ticket.ticketLink) && (
+                <a
+                  href={ticket.ticketLink}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#C7091C] hover:text-[#900B12]"
+                >
+                  Open Ticket
 
-            {/* Release Summary */}
+                  <ExternalLink size={14} />
+                </a>
+              )}
+
+            {/* RELEASE SUMMARY */}
             <div className="mt-5 grid grid-cols-1 gap-4 border-t border-slate-200 pt-5 sm:grid-cols-3">
               <SummaryItem
                 label="Release Date"
@@ -316,7 +347,7 @@ export default function ReleaseDetailDrawer({
           </div>
         </section>
 
-        {/* Workflow Status */}
+        {/* WORKFLOW STATUS */}
         <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <h3 className="mb-5 text-[15px] font-semibold text-slate-900">
             Workflow Status
@@ -370,20 +401,23 @@ export default function ReleaseDetailDrawer({
           </div>
         </section>
 
-        {/* Detail Tabs */}
+        {/* DETAIL TABS */}
         <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-          {/* Tab Navigation */}
           <div className="overflow-x-auto border-b border-slate-200 bg-slate-50/70 px-2">
             <div className="flex min-w-max items-center gap-1">
               {tabs.map((tab) => {
                 const Icon = tab.icon;
-                const isActive = activeTab === tab.key;
+
+                const isActive =
+                  activeTab === tab.key;
 
                 return (
                   <button
                     key={tab.key}
                     type="button"
-                    onClick={() => setActiveTab(tab.key)}
+                    onClick={() =>
+                      setActiveTab(tab.key)
+                    }
                     aria-pressed={isActive}
                     className={`
                       relative flex items-center gap-2
@@ -408,9 +442,8 @@ export default function ReleaseDetailDrawer({
             </div>
           </div>
 
-          {/* Active Tab Content */}
+          {/* ACTIVE TAB CONTENT */}
           <div className="p-5 sm:p-6">
-            {/* Section Header */}
             <div className="mb-6 flex items-center gap-3 border-b border-slate-100 pb-4">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-red-50 text-[#C7091C]">
                 <ActiveIcon
@@ -419,20 +452,18 @@ export default function ReleaseDetailDrawer({
                 />
               </div>
 
-              <div>
-                <h3 className="font-semibold text-slate-900">
-                  {activeTab === "information"
-                    ? "Ticket Information"
-                    : activeTab === "custodian"
-                      ? "Custodian Request"
-                      : activeTab === "review"
-                        ? "Digitech Review"
-                        : "Release Information"}
-                </h3>
-              </div>
+              <h3 className="font-semibold text-slate-900">
+                {activeTab === "information"
+                  ? "Ticket Information"
+                  : activeTab === "custodian"
+                    ? "Custodian Request"
+                    : activeTab === "review"
+                      ? "Digitech Review"
+                      : "Release Information"}
+              </h3>
             </div>
 
-            {/* Ticket Information */}
+            {/* TICKET INFORMATION */}
             {activeTab === "information" && (
               <div className="space-y-5">
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -444,6 +475,11 @@ export default function ReleaseDetailDrawer({
                   <DetailField
                     label="Source"
                     value={ticket.source}
+                  />
+
+                  <DetailField
+                    label="Sprint"
+                    value={ticket.sprint}
                   />
 
                   <DetailField
@@ -477,7 +513,10 @@ export default function ReleaseDetailDrawer({
                   <DetailField
                     label="Ticket Link"
                     value={
-                      ticket.ticketLink ? (
+                      ticket.ticketLink &&
+                        isValidUrl(
+                          ticket.ticketLink,
+                        ) ? (
                         <a
                           href={ticket.ticketLink}
                           target="_blank"
@@ -485,7 +524,10 @@ export default function ReleaseDetailDrawer({
                           className="inline-flex items-center gap-2 text-[#C7091C]"
                         >
                           Open Ticket
-                          <ExternalLink size={13} />
+
+                          <ExternalLink
+                            size={13}
+                          />
                         </a>
                       ) : (
                         "-"
@@ -506,12 +548,14 @@ export default function ReleaseDetailDrawer({
               </div>
             )}
 
-            {/* Custodian Request */}
+            {/* CUSTODIAN REQUEST */}
             {activeTab === "custodian" && (
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                 <DetailField
                   label="Prioritas (Usulan Custodian)"
-                  value={renderStatus(ticket.priority)}
+                  value={renderStatus(
+                    ticket.priority,
+                  )}
                 />
 
                 <DetailField
@@ -526,37 +570,76 @@ export default function ReleaseDetailDrawer({
               </div>
             )}
 
-            {/* Digitech Review */}
+            {/* MULTIPLE DIGITECH REVIEWS */}
             {activeTab === "review" && (
               <div className="space-y-5">
-                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                  <DetailField
-                    label="Tanggal Review Digitech"
-                    value={ticket.reviewDate}
-                  />
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h3 className="text-sm font-semibold text-slate-800">
+                    Review History
+                  </h3>
 
-                  <DetailField
-                    label="Reviewer Digitech"
-                    value={ticket.reviewerDigitech}
-                  />
-
-                  <DetailField
-                    label="Status Review Digitech"
-                    value={renderStatus(
-                      ticket.reviewStatusDigitech
-                    )}
-                  />
+                  <span className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-600">
+                    {reviews.length} Reviews
+                  </span>
                 </div>
 
-                <DescriptionBox
-                  label="Catatan / Feedback Digitech"
-                  value={ticket.feedbackDigitech}
-                  variant="info"
-                />
+                {!reviews.length && (
+                  <div className="rounded-xl border border-dashed border-slate-200 p-6 text-center text-sm text-slate-500">
+                    Belum ada review Digitech.
+                  </div>
+                )}
+
+                {reviews.map(
+                  (review, index) => (
+                    <section
+                      key={review.clientId}
+                      className="space-y-5 rounded-xl border border-slate-200 bg-white p-5"
+                    >
+                      <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                        <h4 className="flex items-center gap-2 text-sm font-semibold text-slate-800">
+                          <ClipboardCheck
+                            size={17}
+                            className="text-[#C7091C]"
+                          />
+
+                          Review {index + 1}
+                        </h4>
+
+                        {renderStatus(
+                          getMasterLabel(
+                            "Digitech Review Statuses",
+                            review.reviewStatusId,
+                          ),
+                        )}
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                        <DetailField
+                          label="Tanggal Review Digitech"
+                          value={review.reviewDate}
+                        />
+
+                        <DetailField
+                          label="Reviewer Digitech"
+                          value={getMasterLabel(
+                            "Digitech Reviewers",
+                            review.reviewerId,
+                          )}
+                        />
+                      </div>
+
+                      <DescriptionBox
+                        label="Catatan / Feedback Digitech"
+                        value={review.feedback}
+                        variant="info"
+                      />
+                    </section>
+                  ),
+                )}
               </div>
             )}
 
-            {/* Release Information */}
+            {/* RELEASE INFORMATION */}
             {activeTab === "release" && (
               <div className="space-y-5">
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -582,49 +665,119 @@ export default function ReleaseDetailDrawer({
 
                   <DetailField
                     label="QA Status"
-                    value={renderStatus(ticket.qaStatus)}
+                    value={renderStatus(
+                      ticket.qaStatus,
+                    )}
                   />
 
                   <DetailField
                     label="Release Status"
                     value={renderStatus(
-                      ticket.releaseStatus
+                      ticket.releaseStatus,
                     )}
                   />
-
-                  <DetailField
-                    label="Version / Tag"
-                    value={
-                      ticket.version ? (
-                        <span className="inline-flex rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-xs">
-                          {ticket.version}
-                        </span>
-                      ) : (
-                        "-"
-                      )
-                    }
-                  />
-
-                  <DetailField
-                    label="MR Release Link"
-                    value={
-                      ticket.mrLink ? (
-                        <a
-                          href={ticket.mrLink}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-2 text-sm font-medium text-[#C7091C]"
-                        >
-                          Open Merge Request
-
-                          <ExternalLink size={13} />
-                        </a>
-                      ) : (
-                        "-"
-                      )
-                    }
-                  />
                 </div>
+
+                {/* REPOSITORY DETAILS */}
+                {(ticket.repositories ?? []).map(
+                  (repository) => {
+                    const tags = splitLines(
+                      repository.tags,
+                    );
+
+                    const mergeRequests =
+                      splitLines(
+                        repository.mergeRequests,
+                      ).filter(isValidUrl);
+
+                    return (
+                      <div
+                        key={repository.repositoryId}
+                        className="rounded-xl border border-slate-200 bg-white"
+                      >
+                        <div className="flex items-center gap-2 rounded-t-xl border-b border-slate-200 bg-slate-50 px-4 py-3">
+                          <GitBranch
+                            size={16}
+                            className="text-[#C7091C]"
+                          />
+
+                          <h3 className="text-sm font-semibold text-slate-800">
+                            {getMasterLabel(
+                              "Repositories",
+                              repository.repositoryId,
+                            )}
+                          </h3>
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-5 p-4 sm:grid-cols-2">
+                          <DetailField
+                            label="Version / Tag"
+                            value={
+                              tags.length > 0 ? (
+                                <div className="flex flex-wrap gap-1.5">
+                                  {tags.map(
+                                    (tag) => (
+                                      <span
+                                        key={tag}
+                                        className="inline-flex rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-xs"
+                                      >
+                                        {tag}
+                                      </span>
+                                    ),
+                                  )}
+                                </div>
+                              ) : (
+                                "-"
+                              )
+                            }
+                          />
+
+                          <DetailField
+                            label="Repository Release Status"
+                            value={renderStatus(
+                              repository.releaseStatus,
+                            )}
+                          />
+
+                          <DetailField
+                            label="MR Release Link"
+                            value={
+                              mergeRequests.length > 0 ? (
+                                <div className="flex flex-col gap-2">
+                                  {mergeRequests.map(
+                                    (url, index) => (
+                                      <a
+                                        key={url}
+                                        href={url}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="inline-flex items-center gap-2 text-sm font-medium text-[#C7091C]"
+                                      >
+                                        Open Merge Request{" "}
+                                        {index + 1}
+
+                                        <ExternalLink
+                                          size={13}
+                                        />
+                                      </a>
+                                    ),
+                                  )}
+                                </div>
+                              ) : (
+                                "-"
+                              )
+                            }
+                          />
+
+                          <DetailField
+                            label="Repository Remarks"
+                            value={repository.remarks}
+                          />
+                        </div>
+                      </div>
+                    );
+                  },
+                )}
 
                 <DescriptionBox
                   label="Impact"
@@ -639,12 +792,13 @@ export default function ReleaseDetailDrawer({
             )}
           </div>
 
-          {/* Last Updated */}
+          {/* LAST UPDATED */}
           <div className="flex items-center gap-2 border-t border-slate-100 bg-slate-50/60 px-5 py-3 text-xs text-slate-400">
             <Clock3 size={14} />
 
             <span>
-              Last Updated: {ticket.lastUpdated || "-"}
+              Last Updated:{" "}
+              {ticket.lastUpdated || "-"}
             </span>
           </div>
         </section>

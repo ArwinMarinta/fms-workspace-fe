@@ -16,7 +16,7 @@ import DecimalInput from "@/components/ui/DecimalInput";
 import StatusBadge from "@/components/ui/StatusBadge";
 
 import type { MasterStorage } from "@/types/masterData";
-import type { StorageItem } from "@/constants/storageData";
+import type {StorageItem } from "../types/weekly-storage.types";
 
 import {
   calculateAvailable,

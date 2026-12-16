@@ -29,7 +29,7 @@ export const navigation: NavigationItem[] = [
   },
   {
     label: "Infrastructure",
-    href: "/infrastructure",
+    href: "/infrastructure/storage-analytic",
     icon: Server,
   },
   {
@@ -42,19 +42,19 @@ export const navigation: NavigationItem[] = [
     href: "/documentation",
     icon: FolderOpen,
   },
-  {
-    label: "Tech Stack",
-    href: "/tech-stack",
-    icon: Layers,
-  },
+  // {
+  //   label: "Tech Stack",
+  //   href: "/tech-stack",
+  //   icon: Layers,
+  // },
   {
     label: "Quick Access",
     href: "/quick-access",
     icon: Link2,
   },
-  {
-    label: "Master Data",
-    href: "/master-data",
-    icon: Database,
-  },
+  // {
+  //   label: "Master Data",
+  //   href: "/master-data",
+  //   icon: Database,
+  // },
 ];

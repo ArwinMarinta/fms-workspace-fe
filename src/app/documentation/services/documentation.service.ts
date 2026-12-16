@@ -73,4 +73,12 @@ export const documentationService = {
 
     return response.data;
   },
+
+  delete: async (id: string) => {
+    const response = await api.delete<unknown>(
+      `${ENDPOINT}/${encodeURIComponent(id)}`,
+    );
+
+    return response.data;
+  },
 };

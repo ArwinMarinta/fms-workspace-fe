@@ -29,7 +29,7 @@ export default function DocumentationList({
   }
 
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
       {documents.map((document) => (
         <DocumentationCard
           key={document.id}
