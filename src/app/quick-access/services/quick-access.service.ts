@@ -15,15 +15,16 @@ const ENDPOINT = "/quick-access";
 
 export const quickAccessService = {
   findAll: async (params: QuickAccessListParams = {}) => {
-    const response = await api.get<QuickAccessListResponse>(
-      ENDPOINT,
-      {
-        params: {
-          page: params.page ?? 1,
-          limit: params.limit ?? 10,
-        },
+    const response = await api.get<QuickAccessListResponse>(ENDPOINT, {
+      params: {
+        page: params.page ?? 1,
+        limit: params.limit ?? 12,
+        search: params.search || undefined,
+        category_id: params.category_id,
+        is_favorite: params.is_favorite,
+        is_active: params.is_active,
       },
-    );
+    });
 
     return response.data;
   },

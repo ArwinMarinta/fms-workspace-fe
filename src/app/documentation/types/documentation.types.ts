@@ -1,9 +1,6 @@
-import type {
-  ApiResponse,
-  PaginatedResponse,
-  PaginationParams,
-} from "@/types/api.types";
+import type { ApiResponse, PaginatedResponse, PaginationParams } from "@/types/api.types";
 
+// Documentation Model
 export interface Documentation {
   id: string;
   category_id: number;
@@ -31,28 +28,31 @@ export interface CreateDocumentationPayload {
   is_active: boolean;
 }
 
-export interface DocumentationActionResult {
-  success: boolean;
-  message: string;
-}
-
-export type UpdateDocumentationPayload =
-  CreateDocumentationPayload;
+export type UpdateDocumentationPayload = CreateDocumentationPayload;
 
 export interface UpdateDocumentationFavoritePayload {
   is_favorite: boolean;
 }
 
-// Response
-export type DocumentationListResponse = ApiResponse<
-  PaginatedResponse<Documentation>
->;
+// Action Result
+export interface DocumentationActionResult {
+  success: boolean;
+  message: string;
+}
 
-export type DocumentationDetailResponse =
-  ApiResponse<Documentation>;
+// API Response
+export type DocumentationListResponse = ApiResponse<PaginatedResponse<Documentation>>;
+
+export type DocumentationDetailResponse = ApiResponse<Documentation>;
 
 // Query Params
-export type DocumentationListParams = PaginationParams;
+export interface DocumentationListParams extends PaginationParams {
+  search?: string;
+  category_id?: number;
+  source_id?: number;
+  is_favorite?: boolean;
+  is_active?: boolean;
+}
 
 // Component Props
 export interface DocumentationCardProps {
@@ -61,4 +61,11 @@ export interface DocumentationCardProps {
 
 export interface DocumentationListProps {
   documents: Documentation[];
+}
+
+export interface DocumentationFilterProps {
+  search?: string;
+  favorite?: string;
+  status?: string;
+  limit: number;
 }

@@ -159,9 +159,7 @@ async function getQuickAccesses() {
 
 export const dashboardService = {
   getReleaseTickets,
-
   getWeeklyStorageReports,
-
   getQuickAccesses,
 
   getData: async (): Promise<DashboardData> => {
@@ -171,9 +169,7 @@ export const dashboardService = {
       quickAccesses,
     ] = await Promise.all([
       getReleaseTickets(),
-
       getWeeklyStorageReports(),
-
       getQuickAccesses(),
     ]);
 

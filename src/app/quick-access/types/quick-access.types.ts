@@ -1,3 +1,5 @@
+import { PaginationParams } from "@/types/api.types";
+
 export interface CreateQuickAccessPayload {
   category_id: number;
   name: string;
@@ -20,9 +22,11 @@ export interface QuickAccess
   updated_at: string;
 }
 
-export interface QuickAccessListParams {
-  page?: number;
-  limit?: number;
+export interface QuickAccessListParams extends PaginationParams {
+  search?: string;
+  category_id?: number;
+  is_favorite?: boolean;
+  is_active?: boolean;
 }
 
 export interface QuickAccessListResponse {
@@ -69,4 +73,11 @@ export interface QuickAccessDrawerProps {
   onSave: (
     payload: CreateQuickAccessPayload,
   ) => Promise<void>;
+}
+
+export interface QuickAccessFilterProps {
+  search?: string;
+  favorite?: string;
+  status?: string;
+  limit: number;
 }

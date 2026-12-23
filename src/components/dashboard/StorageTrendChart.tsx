@@ -505,7 +505,25 @@ export default function StorageTrendChart({
                       fill={week.color}
                       radius={[5, 5, 0, 0]}
                       maxBarSize={36}
-                      animationDuration={600}
+                      isAnimationActive={false}
+                      label={{
+                        position: "top",
+                        offset: 8,
+                        fontSize: 12,
+                        fontWeight: 600,
+                        fill: "#334155",
+                        formatter: (value: unknown) => {
+                          if (value === null || value === undefined || value === "") return "";
+
+                          const numericValue = Number(value);
+
+                          if (!Number.isFinite(numericValue)) return "";
+
+                          const formatted = numericValue.toLocaleString("id-ID", { maximumFractionDigits: 0 });
+
+                          return `${formatted}${mode === "usage" ? "%" : " GB"}`;
+                        },
+                      }}
                     />
                   ))}
                 </BarChart>
