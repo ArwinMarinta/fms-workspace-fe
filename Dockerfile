@@ -12,13 +12,11 @@ COPY package.json package-lock.json ./
 RUN npm ci
 
 # ========================================
-# Stage 2: Builder
+# Stage 2: Validation
 # ========================================
-FROM node:24-alpine AS builder
+FROM deps AS validation
 
 WORKDIR /app
-
-COPY --from=deps /app/node_modules ./node_modules
 
 COPY . .
 
@@ -27,10 +25,15 @@ ARG API_BASE_URL
 ENV API_BASE_URL=${API_BASE_URL}
 ENV NEXT_TELEMETRY_DISABLED=1
 
+# ========================================
+# Stage 3: Builder
+# ========================================
+FROM validation AS builder
+
 RUN npm run build
 
 # ========================================
-# Stage 3: Production
+# Stage 4: Production
 # ========================================
 FROM node:24-alpine AS production
 
