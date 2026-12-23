@@ -496,7 +496,7 @@ export default function StorageTrendChart({
                     }}
                   />
 
-                  {/* Weekly Barsss */}
+                  {/* Weekly Bars*/}
                   {weeks.map((week) => (
                     <Bar
                       key={week.key}
